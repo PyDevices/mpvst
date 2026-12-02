@@ -181,6 +181,9 @@ jobs:
     runs-on: ubuntu-latest
     container: ubuntu:22.04
     timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Build tools
         env:
@@ -188,14 +191,12 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential ca-certificates \
-            curl git ninja-build pkg-config libffi-dev libx11-dev
+            curl git ninja-build pkg-config libffi-dev libx11-dev python3 python3-pip
           git config --global --add safe.directory '*'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      # The plug-in wants CMake 3.25; 22.04's own is 3.22.
+      # The plug-in wants CMake 3.25; 22.04's own is 3.22. Python stays the
+      # container's: setup-python's builds follow the runner's newer glibc.
       - name: CMake
-        run: python -m pip install 'cmake>=3.25,<4'
+        run: python3 -m pip install 'cmake>=3.25,<4'
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
@@ -233,7 +234,7 @@ jobs:
         if: steps.engine.outputs.cache-hit != 'true'
         working-directory: omnipython-builds
         run: |
-          python build_mp.py --port unix --variant vst3-engine \
+          python3 build_mp.py --port unix --variant vst3-engine \
             --modules "audioinstruments,audioeffects,audiodsp,audioif,lvgl,omnipython,ulab,$GITHUB_WORKSPACE/apps,$GITHUB_WORKSPACE/mpvst"
 
       - name: Build the plug-in
