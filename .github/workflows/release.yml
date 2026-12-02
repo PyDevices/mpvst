@@ -12,6 +12,15 @@
 # A pull request that changes the release path builds and packages
 # everything without publishing, so a broken release build shows up before
 # the next tag does.
+#
+# Run from main with a tag, `gh workflow run release.yml --ref main -f
+# tag=vX.Y.Z`, to rebuild that release's archives with this workflow and the
+# current pins, and replace the archives on its existing Release. The tag
+# does not move: the source is the tagged commit, and only the archives
+# change.
+#
+# The Linux build runs in an Ubuntu 22.04 container, so the engine and the
+# plug-in need glibc 2.35 or newer, not whatever the newest runner ships.
 name: release
 
 on:
@@ -30,8 +39,14 @@ on:
       - 'scripts/nsis-env.sh'
       - 'installer/**'
       - 'CMakeLists.txt'
-  # Run on a tag to publish it again, for instance after a failed run.
+  # Run on a tag to publish it again, for instance after a failed run, or
+  # from main with a tag to rebuild that release (see above).
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to rebuild, such as v0.3.5; empty builds the ref the run is on'
+        required: false
+        default: ''
 
 concurrency:
   group: release-${{ github.ref }}
@@ -49,8 +64,12 @@ jobs:
       publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - name: Read VERSION and check it against the tag
         id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           v=$(tr -d '[:space:]' < VERSION)
           [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+|\.dev[0-9]+)?$ ]] || {
@@ -58,9 +77,15 @@ jobs:
             exit 1
           }
           publish=false
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            [[ "$GITHUB_REF_NAME" == "v$v" ]] || {
-              echo "::error::tag $GITHUB_REF_NAME does not match VERSION $v"
+          tag=
+          if [[ -n "$INPUT_TAG" ]]; then
+            tag=$INPUT_TAG
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag=$GITHUB_REF_NAME
+          fi
+          if [[ -n "$tag" ]]; then
+            [[ "$tag" == "v$v" ]] || {
+              echo "::error::tag $tag does not match VERSION $v"
               exit 1
             }
             publish=true
@@ -84,6 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag }}
           path: mpvst
       - uses: actions/checkout@v4
         with:
@@ -147,13 +173,44 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # In a container, not on the runner itself: the binaries need the glibc
+  # they were linked against or newer, and a container keeps that baseline
+  # fixed when ubuntu-latest moves on.
   linux:
     needs: version
     runs-on: ubuntu-latest
+    container: ubuntu:22.04
     timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
     steps:
+      - name: Build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends software-properties-common gpg-agent
+          # 22.04's git 2.34 checks out sparse trees without cone mode, which
+          # leaves out the root files the engine build reads, and its Python
+          # 3.10 has no tomllib. setup-python's builds would need the runner's
+          # newer glibc, so both come from PPAs built for 22.04.
+          add-apt-repository -y ppa:git-core/ppa
+          add-apt-repository -y ppa:deadsnakes/ppa
+          apt-get install -y --no-install-recommends build-essential ca-certificates \
+            curl git ninja-build pkg-config libffi-dev libx11-dev python3.12 python3.12-venv
+          git config --global --add safe.directory '*'
+          # python3 and python are 3.12 for every later step.
+          python3.12 -m venv /opt/py
+          echo /opt/py/bin >> "$GITHUB_PATH"
+      # The plug-in wants CMake 3.25; 22.04's own is 3.22.
+      - name: CMake
+        run: |
+          python3 -m pip install 'cmake>=3.25,<4'
+          git --version; python3 --version; cmake --version
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag }}
           path: mpvst
       - uses: actions/checkout@v4
         with:
@@ -163,11 +220,6 @@ jobs:
         with:
           repository: PyDevices/apps
           path: apps
-
-      - name: Build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build pkg-config libffi-dev libx11-dev
 
       - name: Pins
         id: pins
@@ -188,7 +240,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: omnipython-builds/builds
-          key: engine-unix-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}
+          key: engine-unix-ubuntu22.04-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}
       - name: Build the MicroPython engine
         if: steps.engine.outputs.cache-hit != 'true'
         working-directory: omnipython-builds
@@ -221,6 +273,8 @@ jobs:
       V: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
 
       - uses: actions/download-artifact@v4
         with:

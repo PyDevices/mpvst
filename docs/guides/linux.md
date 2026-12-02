@@ -4,6 +4,9 @@ The Linux build is the same instrument as the Windows one: the same IPC
 protocol, the same scripts, the same project state, and the same rendered PCM.
 Only the installation paths and the sidecar executable differ.
 
+The archive runs on 64-bit x86 Linux with glibc 2.35 or newer, which means
+Ubuntu 22.04, Debian 12, Fedora 36 or anything later.
+
 ## Start playing
 
 `./install.sh` from the unpacked archive put the bundle in `~/.vst3`

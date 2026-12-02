@@ -205,6 +205,11 @@ published as a pre-release; so is an `rc`. A final is a signed annotated
 tag `vX.Y.Z` made by hand, and its release takes the tag's message as its
 notes. The plug-in's VST3 version is the `X.Y.Z` part, because hosts read
 it as a number; the archives carry the whole version.
+To rebuild a published release's archives from its tag, with the current
+workflow and pins, run `gh workflow run release.yml --ref main -f tag=vX.Y.Z`:
+it replaces the archives on that Release and leaves the tag where it is. The
+Linux archive is built in an Ubuntu 22.04 container, so it needs glibc 2.35
+or newer.
 `./scripts/install-release.sh` installs the newest release, dev builds
 included, or the tag you name.
 
