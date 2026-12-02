@@ -190,8 +190,13 @@ jobs:
           DEBIAN_FRONTEND: noninteractive
         run: |
           apt-get update
+          apt-get install -y --no-install-recommends software-properties-common gpg-agent
+          # 22.04's git 2.34 checks out sparse trees without cone mode, which
+          # leaves out the root files the engine build reads.
+          add-apt-repository -y ppa:git-core/ppa
           apt-get install -y --no-install-recommends build-essential ca-certificates \
             curl git ninja-build pkg-config libffi-dev libx11-dev python3 python3-pip
+          git --version
           git config --global --add safe.directory '*'
       # The plug-in wants CMake 3.25; 22.04's own is 3.22. Python stays the
       # container's: setup-python's builds follow the runner's newer glibc.
