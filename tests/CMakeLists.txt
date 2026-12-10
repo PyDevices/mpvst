@@ -64,7 +64,7 @@ if(TARGET mpvst-stage-micropython-engine)
     endif()
     # LVGL and the PyDevices integration are a permanent part of the engine,
     # not an option, so a build that quietly drops one has to fail here rather
-    # than at the first editor open. display_driver is deliberately absent
+    # than at the first editor open. appdev.lvgl is deliberately absent
     # from this list: importing it builds a display, which needs a board -
     # mpvst_editor_smoke covers it, through the real one.
     add_test(NAME mpvst_engine_modules COMMAND
