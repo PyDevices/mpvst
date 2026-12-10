@@ -90,7 +90,7 @@ omnipython-builds' `build.py` with the `vst3-engine` variant (no
 sockets, SSL or FFI; see [What the shipped engine cannot do](docs/how-it-works/security.md)) and this repository
 among its modules, by path. It carries the `audioinstruments` and
 `audioeffects` packages frozen in, omnipython (the editor's `appdev` and `multimer`),
-the editor's panel (`audioinstruments.panel_view`, on `controlkit`),
+the editor's panel (`audioinstruments.panel_view`, on `applibs.ui.controls`),
 audiodsp's DSP, audioif, LVGL and ulab:
 
 ```bash

@@ -168,7 +168,7 @@ It does not interpret the widgets or reconstruct the UI. The seam is:
 [`usermods/vstui/src/modvstui.c`](https://github.com/PyDevices/mpvst/blob/main/usermods/vstui/src/modvstui.c) exposes the shared framebuffer, input, open-state,
 edit, and error operations. [`lib/mpvst_board_config.py`](https://github.com/PyDevices/mpvst/blob/main/lib/mpvst_board_config.py) adapts those operations
 to the normal OmniPython display contract, and [`lib/mpvst_editor.py`](https://github.com/PyDevices/mpvst/blob/main/lib/mpvst_editor.py) and
-[`lib/mpvst_panel/`](https://github.com/PyDevices/mpvst/tree/main/lib/mpvst_panel) connect the engine to the panel, the `controlkit` package frozen into the engine. [The editor](editor.md) covers what the panel does and how it fails.
+[`lib/mpvst_panel/`](https://github.com/PyDevices/mpvst/tree/main/lib/mpvst_panel) connect the engine to the panel, the `applibs.ui.controls` package frozen into the engine. [The editor](editor.md) covers what the panel does and how it fails.
 
 ## Parameters, scripts, and state
 
