@@ -7,7 +7,7 @@
 `vstui` gives the engine a framebuffer, an input queue and an edit queue in
 shared memory. This turns those into the board contract every OmniPython board
 implements - a `display_drv` and a source of host events - so everything above
-this line is stock: `appdev.App` registers the devices, `display_driver` wires
+this line is stock: `appdev.App` registers the devices, `appdev.lvgl` wires
 LVGL to them exactly as it does on a panel with a touchscreen and an encoder,
 and the panel itself never imports `vstui` or `vstaudio` at all.
 
@@ -27,10 +27,10 @@ And the wheel arrives as a `MOUSEWHEEL` host event rather than through
 `encoder_read`. The board contract's encoder is a single absolute position, so
 it cannot express two axes; a host event carries both, which is what the
 two-axis mapping needs. It also means the whole canonical wheel path in
-`display_driver` applies unchanged, `set_wheel_mapping` included.
+`appdev.lvgl` applies unchanged, `set_wheel_mapping` included.
 """
 
-import events
+from omnipython import events
 from displaydev import DisplayDriver
 
 import vstui
@@ -149,7 +149,7 @@ timer_async = False
 
 def configure(width=None, height=None):
     """Declare the logical size and build the board. Call once, before
-    importing `display_driver`."""
+    calling `appdev.lvgl.start()`."""
     global display_drv, get_events
     if width is None or height is None:
         width, height = vstui.DEFAULT_WIDTH, vstui.DEFAULT_HEIGHT

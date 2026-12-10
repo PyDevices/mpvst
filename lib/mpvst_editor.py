@@ -83,10 +83,10 @@ class Editor:
             self._adapter.tick()
             # Pump the timer provider, not App.poll(). They look
             # interchangeable and are not: App.poll() drains every registered
-            # device itself, and the host-event device is the one display_driver
+            # device itself, and the host-event device is the one appdev.lvgl
             # drains through its own pump on the way to LVGL's indevs. Calling
             # poll() here consumed the clicks before LVGL ever saw them, which
-            # is also why nothing does it on the desktop - display_driver.main()
+            # is also why nothing does it on the desktop - appdev.lvgl.main()
             # calls app.stop_timer(), so the app's own service tick is gone by
             # the time any of this is wired and the pump is the only reader.
             self._pump()
@@ -159,19 +159,20 @@ class Editor:
 
         width, height = vstui.size()
         mpvst_board_config.configure(width, height)
-        # Constructing the app before importing display_driver is what makes
-        # this board the active one: display_driver adopts `App.current()` and
+        # Constructing the app before calling appdev.lvgl.start() is what makes
+        # this board the active one: appdev.lvgl adopts `App.current()` and
         # only falls back to importing a module literally named board_config
         # when there is no app at all.
         self._app = appdev.App(mpvst_board_config)
 
-        import display_driver
+        from appdev import lvgl
+        lvgl.start()
 
         # The tested two-axis mapping: the axis parallel to the control
         # adjusts it, the perpendicular one steps between controls. Signs are
         # per-input-path facts; these are calibrated against the native deltas
         # the view packs into mpvst_ui_input, and tests/smoke_host pins them.
-        display_driver.set_wheel_mapping(
+        lvgl.set_wheel_mapping(
             adjust_axis="h", adjust_sign=1, navigate=True, navigate_sign=-1
         )
 
