@@ -12,11 +12,11 @@ panel draws its own buttons.
 """
 
 import lvgl as lv
+from applibs.ui.controls._draw import box as _box
+from applibs.ui.controls._draw import fill as _fill
+from applibs.ui.controls._draw import label as _label
+from applibs.ui.controls._safe import safe
 from audioinstruments.panel_view import Panel
-from controlkit._draw import box as _box
-from controlkit._draw import fill as _fill
-from controlkit._draw import label as _label
-from controlkit._safe import safe
 
 from .panel_adapter import CHANNEL_STEPS
 
