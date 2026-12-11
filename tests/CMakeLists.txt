@@ -69,7 +69,7 @@ if(TARGET mpvst-stage-micropython-engine)
     # mpvst_editor_smoke covers it, through the real one.
     add_test(NAME mpvst_engine_modules COMMAND
         $<TARGET_FILE_DIR:MPVST>/${mpvst_engine_name}
-        -c "import lvgl, vstaudio, vstui, displaydev, appdev, multimer, omnipython.events, applibs.ui.controls, audioinstruments.panel_view")
+        -c "import lvgl, vstaudio, vstui, displaydev, appdev, multimer, omnipython.events, applibs.ui.controls.instrument_panel")
 
     # Each C module reports which source it was built from, and its
     # simpletest runs: vstui on its own in the engine, vstaudio as an

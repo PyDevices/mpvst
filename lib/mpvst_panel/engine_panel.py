@@ -4,7 +4,7 @@
 
 """The generic panel, with the instance's MIDI channel on it.
 
-`audioinstruments.panel_view.Panel` is the same panel on a desktop and in a
+`applibs.ui.controls.instrument_panel.Panel` is the same panel on a desktop and in a
 board's firmware, and it knows nothing about a host. The MIDI Channel is a
 host parameter, so its control lives here: a header button beside FINE that
 shows All or 1 to 16 and steps through them on a click, drawn the way the
@@ -16,7 +16,7 @@ from applibs.ui.controls._draw import box as _box
 from applibs.ui.controls._draw import fill as _fill
 from applibs.ui.controls._draw import label as _label
 from applibs.ui.controls._safe import safe
-from audioinstruments.panel_view import Panel
+from applibs.ui.controls.instrument_panel import Panel
 
 from .panel_adapter import CHANNEL_STEPS
 
