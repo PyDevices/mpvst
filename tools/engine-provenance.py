@@ -83,7 +83,7 @@ REBUILD = ("../omnipython-builds/build_mp.py --port {port} --variant vst3-engine
 # Any audiodsp module carries the stamp; ask three, and require that they
 # agree. They are all compiled from one tree, so a disagreement is its own
 # finding -- a hand-assembled binary, or a module from somewhere else.
-PROBE_MODULES = ("audiobiquad", "audioshaper", "audiodynamics")
+PROBE_MODULES = ("audiotone", "audiospace", "audiovoices")
 
 # `git describe` output, e.g. v0.0.3-252-g95e58b3 or v0.5.1-1-g95e58b3-dirty.
 DESCRIBE = re.compile(r"-g(?P<sha>[0-9a-f]{7,40})(?P<dirty>-dirty)?$")
