@@ -982,7 +982,7 @@ static MP_DEFINE_CONST_FUN_OBJ_0(vstaudio_frozen_files_obj, vstaudio_frozen_file
 static const MP_DEFINE_STR_OBJ(vstaudio_revision_obj, VSTAUDIO_REVISION);
 
 // Dynamics and Splitter used to live here, in vstaudio_dsp.c. They are
-// audiodsp's `audiodynamics.Dynamics` and `audioroute.Splitter` now - the
+// audiodsp's `audiotone.Dynamics` and `audioutility.Splitter` now - the
 // same DSP, compiled from audiodsp/src/shared/ into every target it
 // supports rather than into this plug-in alone. What is left here is the
 // host binding, which is all a VST3 sidecar ever had to provide.

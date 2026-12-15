@@ -32,7 +32,7 @@ CASES = {
     "Compressor_fet": ("audioeffects.Compressor(src, threshold_db=-20, ratio=8,"
                        " character='fet')", "squeeze"),
     "Limiter": ("audioeffects.Limiter(src, ceiling_db=-12)", "squeeze"),
-    # The two options audiodynamics gained in phase 11. Both allocate and
+    # The two options in `audiotone.Dynamics`. Both allocate and
     # both change the detector, so a host run is where a mistake in either
     # would show up as a stall rather than as a number.
     "Limiter-lookahead": ("audioeffects.Limiter(src, ceiling_db=-12,"
@@ -110,9 +110,7 @@ CASES = {
     "Tremolo": ("audioeffects.Tremolo(src)", "pass"),
     "AutoPan": ("audioeffects.AutoPan(src)", "pass"),
     "Vibrato": ("audioeffects.Vibrato(src)", "pass"),
-    # audiodsp's audiomath module, which the engine did not have before -
-    # this case is as much "does the new native module reach the sidecar at
-    # all" as it is a check on the effect.
+    # Exercise `audioutility.Multiply` through the sidecar.
     "RingMod": ("audioeffects.RingMod(src, frequency=220)", "pass"),
     # Driven by patch rather than by argument, so the patch surface itself
     # is exercised in a real host and not only in audiodsp's own tests.
@@ -145,7 +143,7 @@ CASES = {
     # at that frequency actually differs.
     "CabinetSim": ("audioeffects.CabinetSim(src, patch=1)", "pass"),
     "CabinetSim-patch": ("audioeffects.CabinetSim(src, patch=5)", "pass"),
-    # The audioecho module, and the three classes rebuilt on it. The
+    # Three effects built on `audiospace.FeedbackDelay`. The
     # ping-pong case is the one that could not exist before: its repeats
     # alternate sides, which needs each channel fed into the other's line.
     "TapeDelay-loop": ("audioeffects.TapeDelay(src, time_ms=180)", "pass"),
