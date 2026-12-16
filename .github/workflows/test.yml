@@ -123,6 +123,9 @@ jobs:
           [ -f "$lock" ] || lock=../omnipython-builds/modules.lock
           dsp=$(awk '$1=="audiodsp" { print $3 }' "$lock")
           lib=$(awk '$1=="omnipython-lib" { print $3 }' "$lock")
+          # The instrument rack imports audiodev.pump from omnipython.
+          # Match the engine even when its build came from the cache.
+          omni_version=$(curl -fsSL "https://raw.githubusercontent.com/PyDevices/omnipython/$lib/VERSION")
           curl -fsSL -o "$RUNNER_TEMP/lib-lock.json" "https://raw.githubusercontent.com/PyDevices/omnipython/$lib/lib-lock.json"
           read ai_ref ae_ref < <(python -c "
           import json, sys
@@ -132,6 +135,7 @@ jobs:
           python -m venv .venv
           .venv/Scripts/python -m pip install -q numpy flake8 "git+https://github.com/PyDevices/audiodsp@$dsp"
           .venv/Scripts/python -m pip install -q --no-deps \
+            "omnipython==$omni_version" \
             "git+https://github.com/PyDevices/audioinstruments@$ai_ref" \
             "git+https://github.com/PyDevices/audioeffects@$ae_ref#subdirectory=lib/audioeffects"
           echo "$GITHUB_WORKSPACE/mpvst/.venv/Scripts" >> "$GITHUB_PATH"
