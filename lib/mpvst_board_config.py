@@ -30,7 +30,7 @@ two-axis mapping needs. It also means the whole canonical wheel path in
 `appdev.lvgl` applies unchanged, `set_wheel_mapping` included.
 """
 
-from omnipython import events
+import inputevents as events
 from displaydev import DisplayDriver
 
 import vstui
