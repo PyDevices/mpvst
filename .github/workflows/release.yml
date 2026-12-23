@@ -112,12 +112,16 @@ jobs:
           ref: ${{ inputs.tag }}
           path: mpvst
       - uses: actions/checkout@v4
+        id: omnipython-builds
         with:
           repository: PyDevices/omnipython-builds
+          ref: 2e61f80d8f688d422e0c88ab292ae8d0608fa265
           path: omnipython-builds
       - uses: actions/checkout@v4
+        id: apps
         with:
           repository: PyDevices/apps
+          ref: 5da6333ac60212ea90827d9a267ed7234e2b3793 # v0.2.1rc29
           path: apps
 
       - name: Pins
@@ -141,7 +145,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: omnipython-builds/builds
-          key: engine-windows-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'mpvst/installer/art/mpvst.ico', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}
+          key: engine-windows-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'mpvst/installer/art/mpvst.ico', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}-${{ steps.omnipython-builds.outputs.commit }}-${{ steps.apps.outputs.commit }}
       - name: Install MSYS2's make and MinGW toolchain
         if: steps.engine.outputs.cache-hit != 'true'
         uses: msys2/setup-msys2@v2
@@ -213,12 +217,16 @@ jobs:
           ref: ${{ inputs.tag }}
           path: mpvst
       - uses: actions/checkout@v4
+        id: omnipython-builds
         with:
           repository: PyDevices/omnipython-builds
+          ref: 2e61f80d8f688d422e0c88ab292ae8d0608fa265
           path: omnipython-builds
       - uses: actions/checkout@v4
+        id: apps
         with:
           repository: PyDevices/apps
+          ref: 5da6333ac60212ea90827d9a267ed7234e2b3793 # v0.2.1rc29
           path: apps
 
       - name: Pins
@@ -240,7 +248,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: omnipython-builds/builds
-          key: engine-unix-ubuntu22.04-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}
+          key: engine-unix-ubuntu22.04-${{ hashFiles('mpvst/usermods/**', 'mpvst/manifest.py', 'omnipython-builds/DEPENDENCIES.lock', 'omnipython-builds/modules.lock', 'omnipython-builds/UPSTREAM', 'omnipython-builds/variants/**', 'omnipython-builds/patches/**') }}-${{ steps.omnipython-builds.outputs.commit }}-${{ steps.apps.outputs.commit }}
       - name: Build the MicroPython engine
         if: steps.engine.outputs.cache-hit != 'true'
         working-directory: omnipython-builds
