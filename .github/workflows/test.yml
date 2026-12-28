@@ -63,13 +63,13 @@ jobs:
         id: omnipython-builds
         with:
           repository: PyDevices/omnipython-builds
-          ref: 2e61f80d8f688d422e0c88ab292ae8d0608fa265
+          ref: c16557766d19ca17ac93ac95ed0a606f5fcf7070
           path: omnipython-builds
       - uses: actions/checkout@v4
         id: apps
         with:
           repository: PyDevices/apps
-          ref: 5da6333ac60212ea90827d9a267ed7234e2b3793 # v0.2.1rc29
+          ref: ecc300d5547e204740c304be87aa0ea0d290d35b # v0.3.0
           path: apps
 
       - name: Pins
